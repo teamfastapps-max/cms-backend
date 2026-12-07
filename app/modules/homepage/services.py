@@ -5,6 +5,8 @@ from app.modules.homepage.models import HomepageSection
 from app.modules.homepage.schemas import HomepageSectionResponse, HomepageSectionUpdate
 from app.modules.revisions.services import RevisionService
 
+SECTIONS_WITHOUT_DESCRIPTION = {"services", "services_section"}
+
 
 class HomepageService:
     @staticmethod
@@ -67,9 +69,16 @@ class HomepageService:
         return section
 
     @staticmethod
-    async def get_all_admin_sections() -> List[HomepageSectionResponse]:
+    async def get_all_admin_sections() -> List[Dict[str, Any]]:
         sections = await HomepageSection.find().sort("display_order").to_list()
-        return [HomepageService.to_response(s) for s in sections]
+        return [HomepageService.to_response_data(s) for s in sections]
+
+    @staticmethod
+    def to_response_data(section: HomepageSection) -> Dict[str, Any]:
+        response = HomepageService.to_response(section)
+        if section.section_key in SECTIONS_WITHOUT_DESCRIPTION:
+            return response.model_dump(exclude={"description"})
+        return response.model_dump()
 
     @staticmethod
     async def get_public_homepage_sections() -> Dict[str, Any]:
@@ -81,13 +90,12 @@ class HomepageService:
         )
         res: Dict[str, Any] = {}
         for s in sections:
-            res[s.section_key] = {
+            section_data = {
                 "id": str(s.id),
                 "section": s.section_key,
                 "content": s.heading,
                 "heading": s.heading,
                 "subheading": s.subheading,
-                "description": s.description,
                 "image": s.image_url or "",
                 "image_url": s.image_url or "",
                 "primary_cta_label": s.primary_cta_label,
@@ -99,6 +107,9 @@ class HomepageService:
                 "display_order": s.display_order,
                 "is_visible": s.is_visible,
             }
+            if s.section_key not in SECTIONS_WITHOUT_DESCRIPTION:
+                section_data["description"] = s.description
+            res[s.section_key] = section_data
         return res
 
     @staticmethod

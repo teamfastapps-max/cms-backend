@@ -80,3 +80,26 @@ async def test_homepage_and_dashboard(client: AsyncClient, auth_headers: dict):
     pub_res = await client.get("/api/v1/public/homepage")
     assert pub_res.status_code == 200
     assert "sections" in pub_res.json()
+
+
+@pytest.mark.asyncio
+async def test_solutions_section_omits_description_only(client: AsyncClient, auth_headers: dict):
+    solutions_res = await client.get(
+        "/api/v1/admin/homepage/services_section",
+        headers=auth_headers,
+    )
+    assert solutions_res.status_code == 200
+    solutions = solutions_res.json()
+    assert "description" not in solutions
+    assert "heading" in solutions
+    assert "is_visible" in solutions
+
+    hero_res = await client.get("/api/v1/admin/homepage/hero", headers=auth_headers)
+    assert hero_res.status_code == 200
+    assert "description" in hero_res.json()
+
+    public_res = await client.get("/api/v1/public/homepage")
+    assert public_res.status_code == 200
+    sections = public_res.json()["sections"]
+    assert "description" not in sections["services_section"]
+    assert "description" in sections["hero"]
