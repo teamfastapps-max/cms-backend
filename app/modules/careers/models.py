@@ -12,9 +12,11 @@ class JobOpening(Document):
     type: str = "Full-time"  # Full-time, Part-time, Contract, Internship
     experience: str = "3+ years"
     summary: str = ""
+    image_url: Optional[str] = None
     responsibilities: List[str] = Field(default_factory=list)
     requirements: List[str] = Field(default_factory=list)
     display_order: int = 0
+    vacancies: int = 1
     status: str = "published"  # published, draft, closed
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
