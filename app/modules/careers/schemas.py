@@ -11,9 +11,11 @@ class JobOpeningBase(BaseModel):
     type: str = "Full-time"
     experience: str = "3+ years"
     summary: str = ""
+    image_url: Optional[str] = None
     responsibilities: List[str] = Field(default_factory=list)
     requirements: List[str] = Field(default_factory=list)
     display_order: int = 0
+    vacancies: int = Field(default=1, ge=1)
     status: str = "published"  # published, draft, closed
 
 
@@ -28,9 +30,11 @@ class JobOpeningUpdate(BaseModel):
     type: Optional[str] = None
     experience: Optional[str] = None
     summary: Optional[str] = None
+    image_url: Optional[str] = None
     responsibilities: Optional[List[str]] = None
     requirements: Optional[List[str]] = None
     display_order: Optional[int] = None
+    vacancies: Optional[int] = Field(default=None, ge=1)
     status: Optional[str] = None
 
 
